@@ -1,10 +1,14 @@
+
+
 const MODULOS = {
   tcp: { ruta: "/static/js/tcp.js", init: "initTcp", abrir: "abrirTcp" },
   ftp: { ruta: "/static/js/ftp.js", init: "initFtp", abrir: "abrirFtp" },
   correo: { ruta: "/static/js/correo.js", init: "initCorreo", abrir: "abrirCorreo" },
 };
+tag.src = `${cfg.ruta}?v=${Date.now()}`;
 
 const cargados = new Set();
+
 
 function cargarModuloJs(nombre) {
   return new Promise((resolve, reject) => {

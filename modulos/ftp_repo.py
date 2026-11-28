@@ -5,8 +5,10 @@ from pathlib import Path
 
 
 def _obtener_carpeta_local() -> Path:
-    # En Vercel solo se puede escribir en /tmp; en local usamos ./archivos_ftp
-    base = Path("/tmp") if os.environ.get("VERCEL") else Path(".")
+    if os.environ.get("VERCEL"):
+        base = Path("/tmp")
+    else:
+        base = Path(__file__).resolve().parent.parent
     carpeta = base / "archivos_ftp"
     carpeta.mkdir(parents=True, exist_ok=True)
     return carpeta
