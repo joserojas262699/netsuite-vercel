@@ -1,15 +1,15 @@
 import ftplib
 from io import BytesIO
 import os
+from pathlib import Path
 
-REPOSITORIO_FTP_MEMORIA = {
-    "/archivos_ftp": {
-        "manual_usuario.pdf": b"%PDF-1.4 contenido de prueba",
-        "animacion_banner.gif": b"GIF89a contenido de prueba",
-        "evidencia_camara.jpg": b"\xff\xd8\xff contenido de prueba",
-        "diagrama_red.svg": b"<svg></svg>",
-    }
-}
+
+def _obtener_carpeta_local() -> Path:
+    # En Vercel solo se puede escribir en /tmp; en local usamos ./archivos_ftp
+    base = Path("/tmp") if os.environ.get("VERCEL") else Path(".")
+    carpeta = base / "archivos_ftp"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    return carpeta
 
 
 def obtener_config_ftp() -> dict:
@@ -20,11 +20,15 @@ def obtener_config_ftp() -> dict:
         puerto = 21
 
     return {
-        "host": os.environ.get("FTP_HOST", ""),
-        "user": os.environ.get("FTP_USER", ""),
-        "password": os.environ.get("FTP_PASS", ""),
+        "host": os.environ.get("FTP_HOST", "").strip(),
+        "user": os.environ.get("FTP_USER", "").strip(),
+        "password": os.environ.get("FTP_PASS", "").strip(),
         "port": puerto,
     }
+
+
+def _tiene_ftp_configurado(cfg: dict) -> bool:
+    return bool(cfg["host"] and cfg["user"] and cfg["password"])
 
 
 def _conectar_ftp(cfg: dict) -> ftplib.FTP:
@@ -34,22 +38,33 @@ def _conectar_ftp(cfg: dict) -> ftplib.FTP:
     return ftp
 
 
-def listar_ftp(ruta: str = "/archivos_ftp") -> dict:
+def listar_ftp() -> dict:
     cfg = obtener_config_ftp()
-    ruta_limpia = "/archivos_ftp"
+    carpeta_local = _obtener_carpeta_local()
+    archivos_locales = sorted(
+        [p.name for p in carpeta_local.iterdir() if p.is_file()]
+    )
 
-    if cfg["host"] and cfg["user"] and cfg["password"]:
+    if _tiene_ftp_configurado(cfg):
         try:
             with _conectar_ftp(cfg) as ftp:
-                nombres = ftp.nlst()
-                items = [{"nombre": n} for n in nombres]
-                return {"ok": True, "ruta": f"...{ruta_limpia}/", "modo": "ftp_real", "items": items}
+                remotos = [os.path.basename(n) for n in ftp.nlst() if n]
+                combinados = sorted(set(archivos_locales + remotos))
+                return {
+                    "ok": True,
+                    "ruta": ".../archivos_ftp/",
+                    "origen": "ftp_y_disco",
+                    "items": [{"nombre": nombre} for nombre in combinados],
+                }
         except Exception:
             pass
 
-    carpeta = REPOSITORIO_FTP_MEMORIA.get(ruta_limpia, {})
-    items = [{"nombre": nombre} for nombre in carpeta.keys()]
-    return {"ok": True, "ruta": f"...{ruta_limpia}/", "modo": "simulacion_vercel", "items": items}
+    return {
+        "ok": True,
+        "ruta": ".../archivos_ftp/",
+        "origen": "carpeta_archivos_ftp",
+        "items": [{"nombre": nombre} for nombre in archivos_locales],
+    }
 
 
 def subir_archivo_ftp(nombre: str, datos_binarios: bytes) -> dict:
@@ -57,19 +72,51 @@ def subir_archivo_ftp(nombre: str, datos_binarios: bytes) -> dict:
     if not nombre_limpio:
         return {"ok": False, "status": 400, "error": "Selecciona un archivo válido."}
 
+    if not datos_binarios:
+        return {"ok": False, "status": 400, "error": "El archivo está vacío."}
+
+    carpeta_local = _obtener_carpeta_local()
+    destino = carpeta_local / nombre_limpio
+    destino.write_bytes(datos_binarios)
+
     cfg = obtener_config_ftp()
-    if cfg["host"] and cfg["user"] and cfg["password"]:
+    if _tiene_ftp_configurado(cfg):
         try:
             with _conectar_ftp(cfg) as ftp:
                 ftp.storbinary(f"STOR {nombre_limpio}", BytesIO(datos_binarios))
-                return {"ok": True, "mensaje": f"Archivo '{nombre_limpio}' subido por FTP.", "modo": "ftp_real"}
+        except Exception:
+            # Si el servidor FTP externo rechaza o bloquea la conexión, el archivo ya quedó guardado en carpeta
+            pass
+
+    return {
+        "ok": True,
+        "mensaje": f"Archivo '{nombre_limpio}' guardado en .../archivos_ftp/.",
+        "nombre": nombre_limpio,
+    }
+
+
+def obtener_ruta_descarga_ftp(nombre: str) -> tuple[bool, str | Path]:
+    nombre_limpio = os.path.basename((nombre or "").strip())
+    if not nombre_limpio:
+        return False, "Nombre de archivo inválido."
+
+    carpeta_local = _obtener_carpeta_local()
+    ruta_archivo = carpeta_local / nombre_limpio
+
+    if ruta_archivo.exists() and ruta_archivo.is_file():
+        return True, ruta_archivo
+
+    cfg = obtener_config_ftp()
+    if _tiene_ftp_configurado(cfg):
+        try:
+            buffer = BytesIO()
+            with _conectar_ftp(cfg) as ftp:
+                ftp.retrbinary(f"RETR {nombre_limpio}", buffer.write)
+            contenido = buffer.getvalue()
+            if contenido:
+                ruta_archivo.write_bytes(contenido)
+                return True, ruta_archivo
         except Exception:
             pass
 
-    carpeta = REPOSITORIO_FTP_MEMORIA.setdefault("/archivos_ftp", {})
-    carpeta[nombre_limpio] = datos_binarios
-    return {
-        "ok": True,
-        "mensaje": f"Archivo '{nombre_limpio}' subido a .../archivos_ftp/.",
-        "modo": "simulacion_vercel",
-    }
+    return False, f"El archivo '{nombre_limpio}' no existe en .../archivos_ftp/."

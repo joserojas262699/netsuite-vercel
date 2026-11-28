@@ -1,0 +1,11 @@
+/* static/css/correo.css */
+.correo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.correo-acciones button {
+  width: auto;
+}

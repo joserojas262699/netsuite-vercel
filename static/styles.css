@@ -70,3 +70,92 @@ pre {
   border-radius: 6px;
   overflow-x: auto;
 }
+.ftp-btn-actualizar {
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+
+.ftp-ruta-barra {
+  margin-top: 3px;
+  margin-bottom: 3px;
+  padding: 8px 12px;
+  background: #f4f4f4;
+  border-left: 4px solid #2563eb;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 14px;
+  color: #111;
+}
+
+.ftp-lista-archivos {
+  margin-top: 3px;
+  margin-bottom: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ftp-fila-archivo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  margin-bottom: 3px;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ftp-info-archivo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ftp-icono-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 3px;
+  flex-shrink: 0;
+}
+
+.ftp-icono-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ftp-miniatura {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.ftp-nombre-archivo {
+  margin-right: 3px;
+  font-size: 14px;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.ftp-btn-descargar {
+  width: auto;
+  margin-top: 3px;
+  margin-bottom: 3px;
+  padding: 6px 10px;
+  font-size: 13px;
+  text-decoration: none;
+  background: #16a34a;
+  color: #fff;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.ftp-btn-descargar:hover {
+  background: #15803d;
+}

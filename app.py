@@ -1,7 +1,7 @@
 from functools import wraps
 import os
-from flask import Flask, jsonify, render_template, request, session
 
+from flask import Flask, jsonify, render_template, request, send_file, session
 from modulos.correo import (
     consultar_correos_imap,
     consultar_correos_pop3,
@@ -9,6 +9,7 @@ from modulos.correo import (
 )
 from modulos.ftp_repo import (
     listar_ftp,
+    obtener_ruta_descarga_ftp,
     subir_archivo_ftp,
 )
 from modulos.tcp_chat import enviar_mensaje_tcp, obtener_mensajes_tcp
@@ -126,6 +127,14 @@ def api_consultar_imap():
 def api_consultar_pop3():
     return _responder(consultar_correos_pop3(limite=5))
 
+
+@app.get("/api/ftp/descargar/<path:nombre>")
+@requiere_login
+def api_ftp_descargar(nombre):
+    ok, resultado = obtener_ruta_descarga_ftp(nombre)
+    if not ok:
+        return jsonify({"ok": False, "error": resultado}), 404
+    return send_file(resultado, as_attachment=True, download_name=os.path.basename(nombre))
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
