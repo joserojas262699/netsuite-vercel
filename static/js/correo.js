@@ -33,5 +33,5 @@ window.initCorreo = function () {
 };
 
 window.abrirCorreo = function () {
-  // Opcional: aquí puedes disparar algo al abrir el módulo de correo si lo necesitas
+  
 };

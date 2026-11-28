@@ -91,7 +91,7 @@ def api_tcp_enviar():
 @app.get("/api/ftp/listar")
 @requiere_login
 def api_ftp_listar():
-    return _responder(listar_ftp(request.args.get("ruta") or "/archivos_ftp"))
+    return _responder(listar_ftp())
 
 
 @app.post("/api/ftp/subir")
@@ -101,6 +101,15 @@ def api_ftp_subir():
     if not archivo or not archivo.filename:
         return jsonify({"ok": False, "error": "Selecciona un archivo antes de subir."}), 400
     return _responder(subir_archivo_ftp(archivo.filename, archivo.read()))
+
+
+@app.get("/api/ftp/descargar/<path:nombre>")
+@requiere_login
+def api_ftp_descargar(nombre):
+    ok, resultado = obtener_ruta_descarga_ftp(nombre)
+    if not ok:
+        return jsonify({"ok": False, "error": resultado}), 404
+    return send_file(resultado, as_attachment=True, download_name=os.path.basename(nombre))
 
 
 @app.post("/api/correo/enviar")
@@ -127,14 +136,6 @@ def api_consultar_imap():
 def api_consultar_pop3():
     return _responder(consultar_correos_pop3(limite=5))
 
-
-@app.get("/api/ftp/descargar/<path:nombre>")
-@requiere_login
-def api_ftp_descargar(nombre):
-    ok, resultado = obtener_ruta_descarga_ftp(nombre)
-    if not ok:
-        return jsonify({"ok": False, "error": resultado}), 404
-    return send_file(resultado, as_attachment=True, download_name=os.path.basename(nombre))
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)

@@ -38,33 +38,41 @@ function crearElementoIconoFtp(nombre) {
 }
 
 function renderizarListaFtp(ruta, items) {
-  document.getElementById("ftp-ruta-actual").textContent = ruta || ".../archivos_ftp/";
+  const rutaEl = document.getElementById("ftp-ruta-actual");
+  if (rutaEl) {
+    rutaEl.textContent = ruta || ".../archivos_ftp/";
+  }
+
   const contenedor = document.getElementById("ftp-lista-archivos");
+  if (!contenedor) return;
   contenedor.innerHTML = "";
 
-  if (!items || items.length === 0) {
+  if (!Array.isArray(items) || items.length === 0) {
     contenedor.innerHTML = `<p class="ftp-subtexto">No hay archivos subidos todavía en .../archivos_ftp/.</p>`;
     return;
   }
 
   items.forEach((item) => {
+    const nombreArchivo = typeof item === "string" ? item : item.nombre;
+    if (!nombreArchivo) return;
+
     const fila = document.createElement("div");
     fila.className = "ftp-fila-archivo";
 
     const info = document.createElement("div");
     info.className = "ftp-info-archivo";
 
-    const icono = crearElementoIconoFtp(item.nombre);
+    const icono = crearElementoIconoFtp(nombreArchivo);
     const nombre = document.createElement("span");
     nombre.className = "ftp-nombre-archivo";
-    nombre.textContent = item.nombre;
+    nombre.textContent = nombreArchivo;
 
     info.appendChild(icono);
     info.appendChild(nombre);
 
     const btnDescargar = document.createElement("a");
     btnDescargar.className = "ftp-btn-descargar";
-    btnDescargar.href = `/api/ftp/descargar/${encodeURIComponent(item.nombre)}`;
+    btnDescargar.href = `/api/ftp/descargar/${encodeURIComponent(nombreArchivo)}`;
     btnDescargar.textContent = "Descargar";
 
     fila.appendChild(info);
@@ -73,12 +81,28 @@ function renderizarListaFtp(ruta, items) {
   });
 }
 
+async function parsearRespuestaSegura(res) {
+  const texto = await res.text();
+  try {
+    return { okHttp: res.ok, status: res.status, data: JSON.parse(texto), raw: texto };
+  } catch {
+    return { okHttp: false, status: res.status, data: null, raw: texto };
+  }
+}
+
 async function listarFtp() {
   const salida = document.getElementById("salida");
-  const res = await fetch("/api/ftp/listar");
-  const data = await res.json();
-  salida.textContent = JSON.stringify(data, null, 2);
-  if (data.ok) {
+  const res = await fetch(`/api/ftp/listar?t=${Date.now()}`, { cache: "no-store" });
+  const { okHttp, status, data, raw } = await parsearRespuestaSegura(res);
+
+  if (!data) {
+    if (salida) salida.textContent = `Error HTTP ${status} (respuesta no JSON):\n${raw.slice(0, 400)}`;
+    return;
+  }
+
+  if (salida) salida.textContent = JSON.stringify(data, null, 2);
+
+  if (okHttp && data.ok) {
     renderizarListaFtp(data.ruta, data.items);
   }
 }
@@ -86,10 +110,12 @@ async function listarFtp() {
 async function subirArchivoFtp() {
   const salida = document.getElementById("salida");
   const input = document.getElementById("ftp-archivo-input");
-  const archivo = input.files[0];
+  const archivo = input && input.files ? input.files[0] : null;
 
   if (!archivo) {
-    salida.textContent = JSON.stringify({ ok: false, error: "Selecciona un archivo primero." }, null, 2);
+    if (salida) {
+      salida.textContent = JSON.stringify({ ok: false, error: "Selecciona un archivo primero." }, null, 2);
+    }
     return;
   }
 
@@ -100,28 +126,47 @@ async function subirArchivoFtp() {
     method: "POST",
     body: formData,
   });
-  const data = await res.json();
-  salida.textContent = JSON.stringify(data, null, 2);
+  const { okHttp, status, data, raw } = await parsearRespuestaSegura(res);
 
-  if (data.ok) {
+  if (!data) {
+    if (salida) salida.textContent = `Error HTTP ${status} (respuesta no JSON):\n${raw.slice(0, 400)}`;
+    return;
+  }
+
+  if (salida) salida.textContent = JSON.stringify(data, null, 2);
+
+  if (okHttp && data.ok) {
     input.value = "";
-    document.getElementById("ftp-archivo-seleccionado").textContent = "Ningún archivo seleccionado";
-    listarFtp();
+    const etiquetaNombre = document.getElementById("ftp-archivo-seleccionado");
+    if (etiquetaNombre) etiquetaNombre.textContent = "Ningún archivo seleccionado";
+    await listarFtp();
   }
 }
 
 window.initFtp = function () {
   const inputFtp = document.getElementById("ftp-archivo-input");
-  if (inputFtp) {
+  if (inputFtp && !inputFtp.dataset.bound) {
+    inputFtp.dataset.bound = "1";
     inputFtp.addEventListener("change", () => {
       const file = inputFtp.files[0];
-      document.getElementById("ftp-archivo-seleccionado").textContent = file
-        ? file.name
-        : "Ningún archivo seleccionado";
+      const etiqueta = document.getElementById("ftp-archivo-seleccionado");
+      if (etiqueta) {
+        etiqueta.textContent = file ? file.name : "Ningún archivo seleccionado";
+      }
     });
   }
-  document.getElementById("btn-ftp-subir")?.addEventListener("click", subirArchivoFtp);
-  document.getElementById("btn-ftp-actualizar")?.addEventListener("click", listarFtp);
+
+  const btnSubir = document.getElementById("btn-ftp-subir");
+  if (btnSubir && !btnSubir.dataset.bound) {
+    btnSubir.dataset.bound = "1";
+    btnSubir.addEventListener("click", subirArchivoFtp);
+  }
+
+  const btnActualizar = document.getElementById("btn-ftp-actualizar");
+  if (btnActualizar && !btnActualizar.dataset.bound) {
+    btnActualizar.dataset.bound = "1";
+    btnActualizar.addEventListener("click", listarFtp);
+  }
 };
 
 window.abrirFtp = function () {
