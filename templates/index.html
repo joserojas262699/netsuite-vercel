@@ -11,80 +11,15 @@
     <button id="btn-logout" type="button" class="secondary hidden">Cerrar sesión</button>
   </header>
 
-  <!-- VISTA 1: LOGIN -->
-  <section id="vista-login" class="card">
-    <h2>Iniciar sesión</h2>
-    <p>Ingresa tus credenciales para acceder a los módulos.</p>
-    <input id="login-usuario" type="text" placeholder="Usuario">
-    <input id="login-password" type="password" placeholder="Contraseña">
-    <button id="btn-login" type="button">Entrar</button>
-    <p id="login-error" class="error hidden"></p>
-  </section>
+  {% include "parciales/login.html" %}
+  {% include "parciales/menu.html" %}
 
-  <!-- VISTA 2: SELECTOR DE 3 MÓDULOS -->
-  <section id="vista-menu" class="hidden">
-    <h2>Selecciona un módulo</h2>
-    <div class="grid-3">
-      <div class="card module-card" data-modulo="tcp">
-        <span class="badge">UC III</span>
-        <h3>Mensajería Instantánea Confiable</h3>
-        <p>Protocolo <strong>TCP</strong></p>
-        <button type="button" class="btn-seleccionar" data-modulo="tcp">Abrir módulo</button>
-      </div>
-
-      <div class="card module-card" data-modulo="ftp">
-        <span class="badge">UC IV</span>
-        <h3>Módulo 2: Repositorio de Archivos</h3>
-        <p>Protocolo <strong>FTP</strong></p>
-        <button type="button" class="btn-seleccionar" data-modulo="ftp">Abrir módulo</button>
-      </div>
-
-      <div class="card module-card" data-modulo="correo">
-        <span class="badge">UC IV</span>
-        <h3>Módulo 3: Gestión de Correo Corporativo</h3>
-        <p>Protocolos <strong>SMTP + POP3 / IMAP</strong></p>
-        <button type="button" class="btn-seleccionar" data-modulo="correo">Abrir módulo</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- VISTA 3: MÓDULO ACTIVO -->
   <section id="vista-modulo" class="hidden">
     <button id="btn-volver" type="button" class="secondary">← Volver a los 3 módulos</button>
 
-    <!-- Sub-sección 1: TCP -->
-    <div id="seccion-tcp" class="card hidden">
-      <h2>Mensajería Instantánea Confiable (TCP — UC III)</h2>
-      <input id="tcp-autor" type="text" placeholder="Remitente (ej. Jose)">
-      <input id="tcp-texto" type="text" placeholder="Mensaje a enviar por canal TCP...">
-      <button id="btn-tcp-enviar" type="button">Enviar mensaje (ACK)</button>
-      <button id="btn-tcp-actualizar" type="button" class="secondary">Actualizar bandeja TCP</button>
-    </div>
-
-    <!-- Sub-sección 2: FTP -->
-    <div id="seccion-ftp" class="card hidden">
-      <h2>Módulo 2: Repositorio de Archivos (FTP — UC IV)</h2>
-      <input id="ftp-ruta" type="text" value="/" placeholder="Ruta en servidor FTP (ej. /)">
-      <button id="btn-ftp-listar" type="button">Listar archivos (FTP)</button>
-    </div>
-
-    <!-- Sub-sección 3: Correo (SMTP + POP3 / IMAP) -->
-    <div id="seccion-correo" class="hidden">
-      <div class="card">
-        <h2>Módulo 3: Gestión de Correo Corporativo (SMTP + POP3 / IMAP — UC IV)</h2>
-        <h3>Enviar correo (SMTP)</h3>
-        <input id="para" type="email" placeholder="Destinatario (ej. correo@ejemplo.com)">
-        <input id="asunto" type="text" placeholder="Asunto">
-        <textarea id="cuerpo" rows="4" placeholder="Escribe tu mensaje..."></textarea>
-        <button id="btn-enviar" type="button">Enviar por SMTP</button>
-      </div>
-
-      <div class="card">
-        <h3>Consultar bandeja de entrada (IMAP / POP3)</h3>
-        <button id="btn-imap" type="button">Consultar bandeja IMAP</button>
-        <button id="btn-pop3" type="button" class="secondary">Consultar bandeja POP3</button>
-      </div>
-    </div>
+    {% include "parciales/modulo_tcp.html" %}
+    {% include "parciales/modulo_ftp.html" %}
+    {% include "parciales/modulo_correo.html" %}
 
     <div class="card">
       <h2>Resultado</h2>

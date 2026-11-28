@@ -1,0 +1,25 @@
+<div id="seccion-ftp" class="hidden">
+  <div class="ftp-layout">
+    <div class="card ftp-panel">
+      <h3>Subir archivo</h3>
+      <p class="ftp-subtexto">Selecciona un archivo de tu equipo para enviarlo al repositorio.</p>
+      <label for="ftp-archivo-input" class="ftp-file-label">Seleccionar archivo</label>
+      <input id="ftp-archivo-input" type="file">
+      <span id="ftp-archivo-seleccionado" class="ftp-archivo-nombre">Ningún archivo seleccionado</span>
+      <button id="btn-ftp-subir" type="button">Subir archivo</button>
+    </div>
+
+    <div class="card ftp-panel">
+      <div class="ftp-encabezado">
+        <h3>Repositorio</h3>
+        <button id="btn-ftp-actualizar" type="button" class="secondary">Actualizar lista</button>
+      </div>
+
+      <div class="ftp-ruta-barra">
+        <span id="ftp-ruta-actual">.../archivos_ftp/</span>
+      </div>
+
+      <div id="ftp-lista-archivos" class="ftp-lista-archivos"></div>
+    </div>
+  </div>
+</div>
