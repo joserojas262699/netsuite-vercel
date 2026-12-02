@@ -307,3 +307,4 @@ Las capturas de Wireshark no se pueden tomar en Vercel: se corre la misma app en
 | Diagrama de arquitectura y puertos para el reporte | `docs/arquitectura.png` (fuente editable: `docs/arquitectura.svg`) |
 | Demostración en vivo |
 | Bono HTTP | `modulos/cliente_http.py` y `/api/notas` |
+
