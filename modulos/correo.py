@@ -1,8 +1,10 @@
+import email
 from email.header import decode_header
 from email.message import EmailMessage
 import imaplib
 import os
 import poplib
+import re
 import smtplib
 
 
@@ -23,9 +25,9 @@ def obtener_config_correo() -> dict:
     }
 
 
-def _decodificar_texto(valor: str | None) -> str:
+def _decodificar_texto(valor: str | None, defecto: str = "(Sin asunto)") -> str:
     if not valor:
-        return "(Sin asunto)"
+        return defecto
     partes = decode_header(valor)
     resultado = []
     for texto, codificacion in partes:
@@ -33,7 +35,63 @@ def _decodificar_texto(valor: str | None) -> str:
             resultado.append(texto.decode(codificacion or "utf-8", errors="replace"))
         else:
             resultado.append(texto)
-    return "".join(resultado)
+    limpio = "".join(resultado).strip()
+    return limpio or defecto
+
+
+def _extraer_cuerpo_plano(msg) -> str:
+    cuerpo_plano = ""
+    cuerpo_html = ""
+
+    if msg.is_multipart():
+        for parte in msg.walk():
+            tipo = parte.get_content_type()
+            disposicion = str(parte.get("Content-Disposition") or "").lower()
+            if "attachment" in disposicion:
+                continue
+
+            payload = parte.get_payload(decode=True)
+            if not payload:
+                continue
+
+            charset = parte.get_content_charset() or "utf-8"
+            texto = payload.decode(charset, errors="replace")
+
+            if tipo == "text/plain" and not cuerpo_plano:
+                cuerpo_plano = texto
+            elif tipo == "text/html" and not cuerpo_html:
+                cuerpo_html = texto
+    else:
+        payload = msg.get_payload(decode=True)
+        if payload:
+            charset = msg.get_content_charset() or "utf-8"
+            texto = payload.decode(charset, errors="replace")
+            if msg.get_content_type() == "text/html":
+                cuerpo_html = texto
+            else:
+                cuerpo_plano = texto
+
+    base = cuerpo_plano or re.sub(r"<[^>]+>", " ", cuerpo_html)
+    return re.sub(r"\s+", " ", base).strip()
+
+
+def _extraer_preview(msg, limite: int = 200) -> str:
+    limpio = _extraer_cuerpo_plano(msg)
+    if not limpio:
+        return "(Sin vista previa de texto disponible)"
+    if len(limpio) > limite:
+        return limpio[:limite].rstrip() + "..."
+    return limpio
+
+
+def _formatear_mensaje_bytes(msg_id: str, raw_bytes: bytes) -> dict:
+    msg = email.message_from_bytes(raw_bytes)
+    return {
+        "id": str(msg_id).strip(),
+        "from": _decodificar_texto(msg.get("From"), "(Desconocido)"),
+        "subject": _decodificar_texto(msg.get("Subject"), "(Sin asunto)"),
+        "preview": _extraer_preview(msg, limite=200),
+    }
 
 
 def _validar_credenciales(cfg: dict) -> str | None:
@@ -95,25 +153,16 @@ def consultar_correos_imap(limite: int = 5) -> dict:
             _, datos = buzon.search(None, "ALL")
             ids = datos[0].split() if datos and datos[0] else []
             for msg_id in reversed(ids[-limite:]):
-                _, msg_data = buzon.fetch(msg_id, "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
-                if not msg_data or not msg_data[0]:
-                    continue
-                raw_header = msg_data[0][1]
-                if isinstance(raw_header, bytes):
-                    lineas = [l.strip() for l in raw_header.decode("utf-8", errors="replace").splitlines() if l.strip()]
-                    asunto = next(
-                        (_decodificar_texto(l.split(":", 1)[1].strip()) for l in lineas if l.lower().startswith("subject:")),
-                        "(Sin asunto)",
-                    )
-                    remitente = next(
-                        (_decodificar_texto(l.split(":", 1)[1].strip()) for l in lineas if l.lower().startswith("from:")),
-                        "(Desconocido)",
-                    )
-                    correos.append({
-                        "id": msg_id.decode("utf-8", errors="replace"),
-                        "from": remitente,
-                        "subject": asunto,
-                    })
+                _, msg_data = buzon.fetch(msg_id, "(RFC822)")
+                for parte in msg_data:
+                    if isinstance(parte, tuple) and len(parte) > 1 and isinstance(parte[1], bytes):
+                        correos.append(
+                            _formatear_mensaje_bytes(
+                                msg_id.decode("utf-8", errors="replace"),
+                                parte[1],
+                            )
+                        )
+                        break
         return {"ok": True, "correos": correos}
     except Exception as exc:
         return {"ok": False, "status": 500, "error": f"Fallo IMAP: {exc}"}
@@ -133,17 +182,13 @@ def consultar_correos_pop3(limite: int = 5) -> dict:
             total_mensajes, _ = servidor.stat()
             inicio = max(1, total_mensajes - limite + 1)
 
-            for num in range(total_mensajes, inicio - 1, -1):
-                _, lineas_raw, _ = servidor.top(num, 0)
-                asunto = "(Sin asunto)"
-                remitente = "(Desconocido)"
-                for linea in lineas_raw:
-                    texto = linea.decode("utf-8", errors="replace")
-                    if texto.lower().startswith("subject:"):
-                        asunto = _decodificar_texto(texto.split(":", 1)[1].strip())
-                    elif texto.lower().startswith("from:"):
-                        remitente = _decodificar_texto(texto.split(":", 1)[1].strip())
-                mensajes.append({"numero": num, "from": remitente, "subject": asunto})
+            if total_mensajes > 0:
+                for num in range(total_mensajes, inicio - 1, -1):
+                    _, lineas_raw, _ = servidor.retr(num)
+                    raw_bytes = b"\r\n".join(lineas_raw)
+                    item = _formatear_mensaje_bytes(str(num), raw_bytes)
+                    item["numero"] = num
+                    mensajes.append(item)
         return {"ok": True, "correos": mensajes}
     except Exception as exc:
         return {"ok": False, "status": 500, "error": f"Fallo POP3: {exc}"}

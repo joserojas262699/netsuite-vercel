@@ -9,3 +9,79 @@
 .correo-acciones button {
   width: auto;
 }
+
+.correo-bandeja {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.correo-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.correo-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09);
+}
+
+.correo-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.correo-de {
+  font-size: 0.92rem;
+  color: #1e293b;
+}
+
+.correo-etiqueta {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.correo-email {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.correo-id-badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.correo-asunto {
+  margin: 0 0 6px 0;
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+
+.correo-preview {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #475569;
+  word-break: break-word;
+}
+
+.correo-vacio {
+  color: #64748b;
+  font-size: 0.92rem;
+  margin: 8px 0;
+}
