@@ -1,46 +1,172 @@
-.tcp-panel {
+/* Módulo 1: chat TCP. Lista estilo consola (hora, quién, texto), no burbujas. */
+
+.entrar {
+  max-width: 600px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+}
+.entrar h2 { font: 600 20px/1.2 var(--f-cond); }
+.entrar p { margin-top: 6px; color: var(--tinta-2); }
+.entrar-fila { display: flex; align-items: flex-end; gap: 12px; margin-top: 18px; }
+
+.sala {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 16px;
+  height: max(440px, calc(100vh - var(--alto-barra) - 250px));
+}
+
+.sala-principal {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
 }
 
-.tcp-acciones {
+.mensajes {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--hundido);
+}
+
+.msg {
+  display: grid;
+  grid-template-columns: 62px minmax(70px, max-content) minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 4px 18px;
+}
+.msg time { font: 400 13px/1.5 var(--f-ui); color: var(--tinta-3); }
+.msg-de { font-weight: 600; white-space: nowrap; }
+.msg-texto { white-space: pre-wrap; word-break: break-word; }
+.msg-ack {
+  font: 500 11.5px/1.5 var(--f-mono);
+  color: var(--tinta-3);
+  white-space: nowrap;
+}
+.msg-ack.confirmado { color: var(--acento-texto); }
+.msg-ack .solo-normal { font: 400 12.5px/1.5 var(--f-ui); }
+.msg-ack.confirmado .solo-normal { color: var(--tinta-3); }
+
+.msg-propio .msg-de { color: var(--acento-texto); }
+
+.msg-privado {
+  background: linear-gradient(90deg, var(--acento-tinte), transparent 70%);
+  box-shadow: inset 3px 0 0 var(--acento);
+}
+.msg-privado .msg-para {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--acento-texto);
+}
+
+.msg-sistema, .msg-error {
+  grid-template-columns: 62px minmax(0, 1fr);
+  color: var(--tinta-3);
+  font-size: 14.5px;
+}
+.msg-error { color: var(--rojo-claro); }
+
+.redactor {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--linea);
+}
+.redactor.privado select { color: var(--acento-texto); border-color: var(--acento); }
+
+.sala-usuarios {
+  padding: 16px 14px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+}
+.sala-usuarios h2 { margin: 0 4px 10px; font: 600 16px/1.2 var(--f-cond); }
+.sala-usuarios ul { margin: 0; padding: 0; list-style: none; }
+.sala-usuarios button {
+  appearance: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-  margin-bottom: 6px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  font: 400 15.5px/1.3 var(--f-ui);
+  color: var(--tinta);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sala-usuarios button:hover { background: var(--panel-2); }
+.sala-usuarios button[aria-pressed="true"] { color: var(--acento-texto); background: var(--acento-tinte); }
+.sala-usuarios button:disabled { cursor: default; background: none; }
+.sala-usuarios .tu { margin-left: auto; font-size: 13px; color: var(--tinta-3); }
+.sala-usuarios .nota { margin: 12px 4px 0; font-size: 13.5px; }
+
+@container (max-width: 720px) {
+  .sala { grid-template-columns: 1fr; height: auto; }
+  .sala-principal { height: 520px; }
+  .entrar-fila { flex-direction: column; align-items: stretch; }
+  .redactor { grid-template-columns: minmax(0, 1fr) auto; }
+  .redactor-para { grid-column: 1 / -1; }
+  .msg { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  .msg .msg-texto { grid-column: 2 / -1; }
 }
 
-.tcp-acciones button {
-  width: auto;
-}
-
-.tcp-bandeja {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tcp-mensaje {
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #2563eb;
+/* Búsqueda de servidores por broadcast UDP */
+.descubrir { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--linea-suave); }
+.descubrir-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.descubrir h3 { font: 600 16px/1.3 var(--f-cond); }
+.descubrir p { margin-top: 2px; font-size: 14px; color: var(--tinta-3); }
+.servidores { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.servidores .vacio { padding: 10px 0; text-align: left; }
+.servidores button {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--tinta);
+  text-align: left;
+  background: var(--hundido);
+  border: 1px solid var(--linea-suave);
   border-radius: 6px;
-  padding: 8px 12px;
-  background: #ffffff;
+  cursor: pointer;
 }
+.servidores button:hover { border-color: var(--linea); }
+.servidores button[aria-pressed="true"] { background: var(--acento-tinte); border-color: var(--acento); }
+.servidor-ip { font: 500 15px/1.3 var(--f-mono); }
+.servidor-ms { font: 400 13px/1.6 var(--f-mono); color: var(--tinta-3); text-align: right; }
+.servidor-detalle { grid-column: 1 / -1; font-size: 13.5px; color: var(--tinta-3); }
 
-.tcp-mensaje-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #64748b;
-  margin-bottom: 4px;
-}
-
-.tcp-mensaje-texto {
+/* Indicador "escribiendo" y estados de presencia que llegan por UDP */
+.escribiendo {
+  min-height: 28px;
+  margin: 0;
+  padding: 4px 18px;
   font-size: 14px;
-  color: #1e293b;
-  word-break: break-word;
+  font-style: italic;
+  color: var(--tinta-3);
+  background: var(--hundido);
 }
+.sala-usuarios .led[data-presencia="escribiendo"] { animation: presencia-pulso 0.9s ease-in-out infinite alternate; }
+.sala-usuarios .led[data-presencia="ausente"] { background: transparent; box-shadow: inset 0 0 0 1px var(--ambar); }
+.sala-usuarios .led[data-presencia="sin_udp"] { background: var(--tinta-3); box-shadow: none; }
+.estado-presencia { font-size: 12.5px; color: var(--tinta-3); }
+@keyframes presencia-pulso { from { opacity: 1; } to { opacity: 0.25; } }

@@ -1,19 +1,85 @@
-<div id="seccion-correo" class="hidden">
-  <div class="card">
-    <h2>Módulo 3: Gestión de Correo Corporativo (SMTP + POP3 / IMAP — UC IV)</h2>
-    <h3>Enviar correo (SMTP)</h3>
-    <input id="para" type="email" placeholder="Destinatario (ej. correo@ejemplo.com)">
-    <input id="asunto" type="text" placeholder="Asunto">
-    <textarea id="cuerpo" rows="4" placeholder="Escribe tu mensaje..."></textarea>
-    <button id="btn-enviar" type="button">Enviar por SMTP</button>
+<section id="modulo-correo" class="modulo" hidden>
+  <header class="modulo-cabecera">
+    <div>
+      <h1>Correo</h1>
+      <p class="modulo-sub"><span class="solo-normal">Escribe, revisa y descarga tus correos.</span><span class="solo-tecnico">Envío por SMTP; lectura en el servidor por IMAP o descarga por POP3. Unidad IV.</span></p>
+    </div>
+  </header>
+
+  <p id="correo-destino" class="destino solo-tecnico"></p>
+
+  <div class="pestanas" role="tablist" aria-label="Correo">
+    <button type="button" role="tab" class="pestana" data-tab="redactar" aria-selected="true" aria-controls="tab-redactar" id="pt-redactar">Redactar <small class="solo-tecnico">SMTP</small></button>
+    <button type="button" role="tab" class="pestana" data-tab="imap" aria-selected="false" aria-controls="tab-imap" id="pt-imap" tabindex="-1">Bandeja <small class="solo-tecnico">IMAP</small></button>
+    <button type="button" role="tab" class="pestana" data-tab="pop3" aria-selected="false" aria-controls="tab-pop3" id="pt-pop3" tabindex="-1">Descargar <small class="solo-tecnico">POP3</small></button>
   </div>
 
-  <div class="card">
-    <h3>Consultar bandeja de entrada (IMAP / POP3)</h3>
-    <div class="correo-acciones">
-      <button id="btn-imap" type="button">Consultar bandeja IMAP</button>
-      <button id="btn-pop3" type="button" class="secondary">Consultar bandeja POP3</button>
-    </div>
-    <div id="correo-lista-tarjetas" class="correo-bandeja"></div>
+  <p id="correo-alerta" class="alerta alerta-error" role="alert" hidden></p>
+
+  <div id="tab-redactar" role="tabpanel" aria-labelledby="pt-redactar" class="tab">
+    <form id="correo-form" class="form-correo" novalidate>
+      <label class="campo">
+        <span>Para</span>
+        <input id="correo-para" type="text" placeholder="nombre@potros.itson.edu.mx" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="campo">
+        <span>Asunto</span>
+        <input id="correo-asunto" type="text">
+      </label>
+      <label class="campo">
+        <span>Mensaje</span>
+        <textarea id="correo-cuerpo" rows="8"></textarea>
+      </label>
+      <div class="adjuntos">
+        <button id="correo-adjuntar" type="button" class="btn btn-fantasma btn-chico">Adjuntar archivos</button>
+        <input id="correo-archivos" type="file" multiple class="visualmente-oculto" tabindex="-1">
+        <label class="casilla"><input id="correo-historial" type="checkbox"> Adjuntar historial del chat</label>
+      </div>
+      <ul id="correo-adjuntos" class="chips"></ul>
+      <div class="form-pie">
+        <button id="correo-enviar" type="submit" class="btn btn-primario">Enviar correo</button>
+      </div>
+    </form>
+    <div id="correo-recibo" class="recibo" hidden></div>
   </div>
-</div>
+
+  <div id="tab-imap" role="tabpanel" aria-labelledby="pt-imap" class="tab" hidden>
+    <form id="imap-form" class="filtros" novalidate>
+      <label class="campo">
+        <span>Carpeta</span>
+        <select id="imap-carpeta"><option value="INBOX">Recibidos</option></select>
+      </label>
+      <fieldset class="segmentado">
+        <legend>Estado</legend>
+        <label><input type="radio" name="imap-filtro" value="todos" checked><span>Todos</span></label>
+        <label><input type="radio" name="imap-filtro" value="no_leidos"><span>No leídos</span></label>
+        <label><input type="radio" name="imap-filtro" value="leidos"><span>Leídos</span></label>
+      </fieldset>
+      <label class="campo crece">
+        <span>Buscar</span>
+        <input id="imap-texto" type="search" placeholder="Remitente, asunto o texto">
+      </label>
+      <button id="imap-consultar" type="submit" class="btn btn-primario">Consultar</button>
+    </form>
+    <div class="bandeja">
+      <ol id="imap-lista" class="lista-correos"><li class="vacio">Elige una carpeta y consulta.</li></ol>
+      <article id="imap-lector" class="lector" hidden></article>
+    </div>
+    <p class="nota"><span class="solo-normal">Abrir la bandeja no marca nada como leído; eso solo cambia cuando tú lo marcas.</span><span class="solo-tecnico">IMAP lee con BODY.PEEK, así que consultar no marca nada como leído. La bandera \Seen solo cambia cuando la marcas tú.</span></p>
+  </div>
+
+  <div id="tab-pop3" role="tabpanel" aria-labelledby="pt-pop3" class="tab" hidden>
+    <form id="pop3-form" class="filtros" novalidate>
+      <label class="campo">
+        <span>Mensajes a descargar</span>
+        <select id="pop3-limite"><option>5</option><option>10</option><option>20</option></select>
+      </label>
+      <button id="pop3-descargar" type="submit" class="btn btn-primario">Descargar</button>
+    </form>
+    <div class="bandeja">
+      <ol id="pop3-lista" class="lista-correos"><li class="vacio">Descarga los últimos mensajes del buzón.</li></ol>
+      <article id="pop3-lector" class="lector" hidden></article>
+    </div>
+    <p class="nota"><span class="solo-normal">Baja una copia completa de tus últimos correos para leerlos aquí.</span><span class="solo-tecnico">POP3 baja cada mensaje completo con RETR para leerlo en el cliente. No conoce carpetas ni estados de lectura.</span></p>
+  </div>
+</section>

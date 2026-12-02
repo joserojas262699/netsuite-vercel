@@ -1,0 +1,114 @@
+<section id="vista-panel" class="vista-panel" hidden>
+  <header class="inicio-cabecera">
+    <div>
+      <h1 id="inicio-saludo">Hola</h1>
+      <p id="inicio-fecha" class="inicio-fecha"></p>
+    </div>
+    <button id="inicio-estado" type="button" class="estado-general" title="Ver el estado de cada servidor en la vista técnica">
+      <span id="inicio-led" class="led"></span>
+      <span id="inicio-estado-texto">Revisando servicios…</span>
+    </button>
+  </header>
+
+  <div class="rack solo-tecnico" aria-label="Panel de servicios">
+    <span class="tornillo t1"></span><span class="tornillo t2"></span><span class="tornillo t3"></span><span class="tornillo t4"></span>
+    <div class="rack-cabecera">
+      <h1>Panel de servicios</h1>
+      <p id="rack-resumen" class="rack-resumen">Revisando servidores…</p>
+    </div>
+
+    <div class="puertos">
+      <a href="#/correo" class="puerto" data-ir="correo">
+        <span class="puerto-leds"><span class="led" data-led="correo"></span><span class="led led-act" data-act="correo"></span></span>
+        <svg class="jack" aria-hidden="true"><use href="#jack"/></svg>
+        <span class="puerto-num" data-puerto="smtp">587</span>
+        <span class="puerto-nombre">Correo</span>
+        <span class="puerto-proto" data-correo-puertos>SMTP, IMAP 993, POP3 995</span>
+      </a>
+      <a href="#/drive" class="puerto" data-ir="ftp">
+        <span class="puerto-leds"><span class="led" data-led="ftp"></span><span class="led led-act" data-act="ftp"></span></span>
+        <svg class="jack" aria-hidden="true"><use href="#jack"/></svg>
+        <span class="puerto-num" data-puerto="ftp">21</span>
+        <span class="puerto-nombre">Drive</span>
+        <span class="puerto-proto">FTP, datos en modo pasivo</span>
+      </a>
+      <a href="#/chat" class="puerto" data-ir="tcp">
+        <span class="puerto-leds"><span class="led" data-led="tcp"></span><span class="led led-act" data-act="tcp"></span></span>
+        <svg class="jack" aria-hidden="true"><use href="#jack"/></svg>
+        <span class="puerto-num" data-puerto="tcp">5050</span>
+        <span class="puerto-nombre">Chat</span>
+        <span class="puerto-proto">TCP, mensajes con ACK</span>
+      </a>
+      <a href="#/chat" class="puerto" data-ir="udp">
+        <span class="puerto-leds"><span class="led" data-led="udp"></span><span class="led led-act" data-act="udp"></span></span>
+        <svg class="jack" aria-hidden="true"><use href="#jack"/></svg>
+        <span class="puerto-num" data-puerto="udp">5051</span>
+        <span class="puerto-nombre">Presencia</span>
+        <span class="puerto-proto">UDP, sin conexión</span>
+      </a>
+      <a href="#/api" class="puerto" data-ir="http">
+        <span class="puerto-leds"><span class="led" data-led="http"></span><span class="led led-act" data-act="http"></span></span>
+        <svg class="jack" aria-hidden="true"><use href="#jack"/></svg>
+        <span class="puerto-num" data-puerto-web>80</span>
+        <span class="puerto-nombre">API REST</span>
+        <span class="puerto-proto">HTTP, JSON y XML</span>
+      </a>
+    </div>
+
+    <p class="rack-leyenda">
+      <span><span class="led led-on"></span>Servidor responde</span>
+      <span><span class="led led-demo"></span>Modo demo</span>
+      <span><span class="led led-falla"></span>Sin respuesta</span>
+      <span><span class="led"></span>Sin configurar</span>
+    </p>
+  </div>
+
+  <div class="resumen-suite" aria-label="Lo nuevo en tu suite">
+    <section class="resumen" aria-labelledby="res-correo-titulo">
+      <header class="resumen-cabecera">
+        <svg class="riel-icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+        <h2 id="res-correo-titulo">Correo</h2>
+        <a href="#/correo" class="resumen-abrir">Abrir</a>
+      </header>
+      <div id="res-correo" class="resumen-cuerpo"><p class="resumen-cargando">Cargando tu bandeja…</p></div>
+    </section>
+    <section class="resumen" aria-labelledby="res-drive-titulo">
+      <header class="resumen-cabecera">
+        <svg class="riel-icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M5 13 7.5 5h9L19 13M16 16.5h.01M13 16.5h.01"/></svg>
+        <h2 id="res-drive-titulo">Drive</h2>
+        <a href="#/drive" class="resumen-abrir">Abrir</a>
+      </header>
+      <div id="res-drive" class="resumen-cuerpo"><p class="resumen-cargando">Cargando tus archivos…</p></div>
+    </section>
+    <section class="resumen" aria-labelledby="res-chat-titulo">
+      <header class="resumen-cabecera">
+        <svg class="riel-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+        <h2 id="res-chat-titulo">Chat</h2>
+        <a href="#/chat" class="resumen-abrir">Abrir</a>
+      </header>
+      <div id="res-chat" class="resumen-cuerpo"><p class="resumen-cargando">Cargando el chat…</p></div>
+    </section>
+  </div>
+
+  <div class="panel-inferior solo-tecnico">
+    <section class="bloque" aria-labelledby="titulo-servicios">
+      <div class="bloque-cabecera">
+        <h2 id="titulo-servicios">Servidores</h2>
+        <div class="bloque-acciones">
+          <button id="btn-reporte" type="button" class="btn btn-fantasma btn-chico" title="El programa arma el reporte y lo manda por SMTP">Enviar reporte por correo</button>
+          <button id="btn-revisar" type="button" class="btn btn-fantasma btn-chico">Revisar de nuevo</button>
+        </div>
+      </div>
+      <table class="tabla tabla-servicios">
+        <thead><tr><th>Protocolo</th><th>Destino</th><th>Estado</th><th class="num">Conexión</th></tr></thead>
+        <tbody id="tabla-servicios"></tbody>
+      </table>
+      <p class="nota">Para TCP se mide el saludo de tres pasos (SYN, SYN-ACK, ACK). UDP no tiene saludo: se manda un datagrama y se espera la respuesta.</p>
+    </section>
+
+    <section class="bloque" aria-labelledby="titulo-equipo">
+      <div class="bloque-cabecera"><h2 id="titulo-equipo">Este equipo</h2></div>
+      <dl class="datos" id="datos-equipo"></dl>
+    </section>
+  </div>
+</section>

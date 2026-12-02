@@ -1,146 +1,197 @@
-.ftp-layout {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 16px;
-  align-items: start;
+/* Módulo 2: repositorio FTP */
+
+.ftp-caja {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
 }
 
-@media (max-width: 720px) {
-  .ftp-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.ftp-panel {
-  margin-bottom: 0;
-}
-
-.ftp-subtexto {
-  font-size: 14px;
-  color: #555;
-  margin-top: 4px;
-}
-
-.ftp-file-label {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 8px 12px;
-  border: 1px dashed #666;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-#ftp-archivo-input {
-  display: none;
-}
-
-.ftp-archivo-nombre {
-  display: block;
-  margin-top: 8px;
-  font-size: 13px;
-  color: #444;
-  word-break: break-all;
-}
-
-.ftp-encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.ftp-encabezado h3 {
-  margin: 0;
-}
-
-.ftp-btn-actualizar {
-  margin-top: 3px;
-  margin-bottom: 3px;
-}
-
-.ftp-ruta-barra {
-  margin-top: 3px;
-  margin-bottom: 3px;
-  padding: 8px 12px;
-  background: #f4f4f4;
-  border-left: 4px solid #2563eb;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 14px;
-  color: #111;
-}
-
-.ftp-lista-archivos {
-  margin-top: 3px;
-  margin-bottom: 3px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ftp-fila-archivo {
+.ftp-barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 3px;
-  margin-bottom: 3px;
-  padding: 8px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  background: #fff;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--linea);
 }
 
-.ftp-info-archivo {
+.migas {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
+  font: 500 15px/1.4 var(--f-ui);
 }
-
-.ftp-icono-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-right: 3px;
-  flex-shrink: 0;
+.migas button {
+  appearance: none;
+  padding: 2px 4px;
+  font: inherit;
+  color: var(--tinta-2);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
 }
+.migas button:hover { color: var(--tinta); background: var(--panel-2); }
+.migas [aria-current="location"] { color: var(--tinta); }
+.migas .sep { color: var(--tinta-3); }
 
-.ftp-icono-svg {
-  width: 24px;
-  height: 24px;
-}
-
-.ftp-miniatura {
-  width: 26px;
-  height: 26px;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.ftp-nombre-archivo {
-  margin-right: 3px;
+.progreso {
+  display: grid;
+  gap: 6px;
+  padding: 10px 16px;
   font-size: 14px;
-  color: #1e293b;
-  word-break: break-word;
+  color: var(--tinta-2);
+  border-bottom: 1px solid var(--linea-suave);
 }
+.progreso-barra { height: 4px; overflow: hidden; background: var(--hundido); border-radius: 2px; }
+.progreso-barra i { display: block; width: 0; height: 100%; background: var(--acento); transition: width 0.1s linear; }
 
-.ftp-btn-descargar {
-  width: auto;
-  margin-top: 3px;
-  margin-bottom: 3px;
-  padding: 6px 10px;
-  font-size: 13px;
-  text-decoration: none;
-  background: #16a34a;
-  color: #fff;
-  border-radius: 6px;
+.tabla-archivos td { padding: 8px 12px; }
+.tabla-archivos th:first-child, .tabla-archivos td:first-child { padding-left: 16px; }
+.tabla-archivos td:last-child { width: 1%; white-space: nowrap; text-align: right; padding-right: 14px; }
+.tabla-archivos tbody tr:hover { background: var(--hover); }
+.tabla-archivos .col-fecha, .tabla-archivos td.fecha { color: var(--tinta-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.archivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.archivo-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+button.archivo {
+  appearance: none;
+  padding: 0;
+  font: inherit;
+  color: var(--tinta);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+button.archivo:hover .archivo-nombre { text-decoration: underline; text-underline-offset: 3px; }
+
+.ext {
   flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 24px;
+  font: 600 10.5px/1 var(--f-ui);
+  color: var(--tinta-2);
+  background: var(--hundido);
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+}
+.ext-carpeta { color: #1B1C1E; background: var(--manila); border-color: var(--manila); }
+.ext-carpeta svg { width: 15px; height: 11px; fill: #1B1C1E; }
+.tarjeta .ext-carpeta svg { width: 22px; height: 17px; }
+.ext-subir { color: var(--tinta-3); }
+
+.acciones-fila { display: inline-flex; gap: 6px; }
+.btn-borrar:hover:not(:disabled) { color: var(--rojo-claro); border-color: rgba(229, 83, 75, 0.6); }
+
+.fila-confirmar td { background: var(--rojo-tinte); }
+.fila-confirmar .confirmar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fila-nueva td { background: var(--acento-tinte); }
+.fila-nueva form { display: flex; gap: 8px; align-items: center; }
+.fila-nueva input { max-width: 320px; min-height: 34px; padding: 5px 10px; }
+
+.soltar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 20px/1.2 var(--f-cond);
+  background: var(--velo);
+  border: 2px dashed var(--acento);
+  border-radius: var(--r);
+  pointer-events: none;
+}
+.soltar code { font-size: 18px; color: var(--acento-texto); }
+
+/* En pantallas angostas cada archivo ocupa dos líneas: nombre arriba, tamaño y acciones abajo */
+@container (max-width: 600px) {
+  .tabla-archivos thead { display: none; }
+  .tabla-archivos tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--linea-suave);
+  }
+  .tabla-archivos tbody tr:last-child { border-bottom: 0; }
+  .tabla-archivos td,
+  .tabla-archivos th:first-child, .tabla-archivos td:first-child { display: block; padding: 0; border: 0; }
+  .tabla-archivos td:first-child, .tabla-archivos td[colspan] { grid-column: 1 / -1; }
+  .tabla-archivos td.num { text-align: left; font-size: 14px; color: var(--tinta-3); }
+  .tabla-archivos td.fecha { display: none; }
+  .tabla-archivos td:last-child { padding-right: 0; }
+  .fila-confirmar, .fila-nueva { background: var(--rojo-tinte); }
+  .fila-nueva { background: var(--acento-tinte); }
+  .fila-confirmar td, .fila-nueva td { background: none; }
+  .fila-nueva form { flex-wrap: wrap; }
 }
 
-.ftp-btn-descargar:hover {
-  background: #15803d;
+/* Barra: resumen de la carpeta y selector de vista (lista / cuadrícula) */
+.ftp-barra-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.ftp-resumen { font-size: 13.5px; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
+
+/* Vista de cuadrícula, al estilo de un drive */
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 16px;
 }
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--hundido);
+  border: 1px solid var(--linea-suave);
+  border-radius: 6px;
+}
+.tarjeta:hover { border-color: var(--linea); }
+button.tarjeta-abrir {
+  appearance: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.tarjeta-vista {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--linea-suave);
+}
+.tarjeta .ext { width: 58px; height: 40px; font-size: 13px; }
+.tarjeta-info { display: grid; gap: 2px; padding: 10px 12px; min-width: 0; }
+.tarjeta-nombre { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.tarjeta-meta { font-size: 13px; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
+.tarjeta-acciones { display: flex; gap: 6px; margin-top: auto; padding: 0 12px 12px; }
+.tarjeta-acciones .btn { flex: 1; min-height: 30px; padding: 3px 8px; font-size: 13.5px; }
+.tarjeta-confirmar { margin-top: auto; padding: 0 12px 12px; font-size: 13.5px; color: var(--rojo-claro); }
+.tarjeta-confirmar .tarjeta-acciones { padding: 8px 0 0; }
+.cuadricula .vacio { grid-column: 1 / -1; }

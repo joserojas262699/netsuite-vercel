@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" width="1200" height="730" font-family="Barlow, 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#D9691C"/>
+    </marker>
+    <marker id="punta-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#5B5F66"/>
+    </marker>
+    <style>
+      .zona { fill: #F6F5F2; stroke: #C9C6BF; stroke-width: 1.2; stroke-dasharray: 6 5; }
+      .zona-titulo { font-size: 15px; font-weight: 600; fill: #3A3D42; }
+      .caja { fill: #FFFFFF; stroke: #2B2E33; stroke-width: 1.4; }
+      .caja-oscura { fill: #2B2E33; stroke: #2B2E33; }
+      .nombre { font-size: 16px; font-weight: 600; fill: #1C1E21; }
+      .nombre-claro { font-size: 16px; font-weight: 600; fill: #ECE8E1; }
+      .detalle { font-size: 13px; fill: #5B5F66; }
+      .detalle-claro { font-size: 13px; fill: #B6B1A7; }
+      .mod { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 13.5px; fill: #ECE8E1; }
+      .mod-nota { font-size: 12.5px; fill: #8F8B81; }
+      .tcp { stroke: #D9691C; stroke-width: 2; fill: none; }
+      .udp { stroke: #D9691C; stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+      .interna { stroke: #5B5F66; stroke-width: 1.6; fill: none; }
+      .etiqueta { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 12px; font-weight: 500; fill: #B4520F; }
+      .titulo { font-size: 26px; font-weight: 700; fill: #1C1E21; }
+      .subtitulo { font-size: 14px; fill: #5B5F66; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="730" fill="#FFFFFF"/>
+  <text x="40" y="44" class="titulo">NetSuite: arquitectura y puertos</text>
+  <text x="40" y="66" class="subtitulo">Dos interfaces (web y consola) usan la misma lógica de red; los servidores corren en otro equipo del laboratorio.</text>
+
+  <!-- Leyenda -->
+  <g transform="translate(860 36)">
+    <line x1="0" y1="0" x2="34" y2="0" class="tcp"/><text x="42" y="4" class="detalle">TCP (con conexión)</text>
+    <line x1="0" y1="22" x2="34" y2="22" class="udp"/><text x="42" y="26" class="detalle">UDP (datagramas)</text>
+  </g>
+
+  <!-- Equipo B -->
+  <rect x="20" y="88" width="780" height="532" rx="10" class="zona"/>
+  <text x="40" y="114" class="zona-titulo">Equipo B: cliente (cualquier PC del laboratorio)</text>
+
+  <rect x="40" y="142" width="170" height="72" rx="6" class="caja"/>
+  <text x="56" y="172" class="nombre">Navegador</text>
+  <text x="56" y="194" class="detalle">Correo, Drive y Chat</text>
+
+  <rect x="300" y="142" width="180" height="72" rx="6" class="caja"/>
+  <text x="316" y="172" class="nombre">app.py</text>
+  <text x="316" y="194" class="detalle">Flask: interfaz web</text>
+  <path d="M210 178H296" class="interna" marker-end="url(#punta-gris)"/>
+  <text x="220" y="168" class="etiqueta">HTTP 5000</text>
+
+  <rect x="300" y="300" width="180" height="72" rx="6" class="caja"/>
+  <text x="316" y="330" class="nombre">netsuite_cli.py</text>
+  <text x="316" y="352" class="detalle">Menú de consola</text>
+
+  <rect x="520" y="130" width="250" height="378" rx="6" class="caja-oscura"/>
+  <text x="538" y="158" class="nombre-claro">modulos/</text>
+  <text x="626" y="158" class="detalle-claro">lógica de red</text>
+  <text x="538" y="192" class="mod">tcp_chat.py</text>
+  <text x="538" y="230" class="mod">presencia_udp.py</text>
+  <text x="538" y="268" class="mod">ftp_repo.py</text>
+  <text x="538" y="306" class="mod">correo.py</text>
+  <text x="538" y="344" class="mod">notificaciones.py</text>
+  <text x="538" y="382" class="mod">cliente_http.py</text>
+  <text x="538" y="420" class="mod">estado.py</text>
+  <text x="538" y="450" class="mod-nota">registro.py: diálogo C/S</text>
+  <text x="538" y="472" class="mod-nota">errores.py: excepciones de red</text>
+  <path d="M480 178H516" class="interna" marker-end="url(#punta-gris)"/>
+  <path d="M480 336H500V250H516" class="interna" marker-end="url(#punta-gris)"/>
+
+  <rect x="520" y="530" width="250" height="64" rx="6" class="caja"/>
+  <text x="538" y="558" class="nombre">config.py + .env</text>
+  <text x="538" y="580" class="detalle">IPs, puertos y credenciales</text>
+  <path d="M645 530V512" class="interna" marker-end="url(#punta-gris)"/>
+
+  <!-- Equipo A -->
+  <rect x="830" y="88" width="350" height="296" rx="10" class="zona"/>
+  <text x="850" y="114" class="zona-titulo">Equipo A: servidores del laboratorio</text>
+
+  <rect x="860" y="132" width="300" height="60" rx="6" class="caja"/>
+  <text x="876" y="158" class="nombre">servidor_tcp.py</text>
+  <text x="876" y="180" class="detalle">Chat multihilo: broadcast, privados, ACK</text>
+
+  <rect x="860" y="208" width="300" height="60" rx="6" class="caja"/>
+  <text x="876" y="234" class="nombre">servidor_udp.py</text>
+  <text x="876" y="256" class="detalle">Presencia y descubrimiento por broadcast</text>
+
+  <rect x="860" y="284" width="300" height="80" rx="6" class="caja"/>
+  <text x="876" y="310" class="nombre">servidor_ftp.py</text>
+  <text x="876" y="332" class="detalle">Control en 21; datos en 60000-60010</text>
+  <text x="876" y="352" class="detalle">(modo pasivo)</text>
+
+  <path d="M770 188H856" class="tcp" marker-end="url(#punta)"/>
+  <text x="782" y="180" class="etiqueta">TCP 5050</text>
+  <path d="M770 226H812V238H856" class="udp" marker-end="url(#punta)"/>
+  <text x="782" y="218" class="etiqueta">UDP 5051</text>
+  <path d="M770 264H812V318H856" class="tcp" marker-end="url(#punta)"/>
+  <text x="782" y="256" class="etiqueta">FTP 21</text>
+
+  <!-- Servicios externos -->
+  <rect x="830" y="404" width="350" height="216" rx="10" class="zona"/>
+  <text x="850" y="430" class="zona-titulo">Servicios de correo y web</text>
+
+  <rect x="860" y="446" width="300" height="88" rx="6" class="caja"/>
+  <text x="876" y="472" class="nombre">Servidor de correo</text>
+  <text x="876" y="494" class="detalle">SMTP 587 con STARTTLS (o 465 SSL)</text>
+  <text x="876" y="514" class="detalle">IMAP 993 SSL, POP3 995 SSL</text>
+
+  <rect x="860" y="550" width="300" height="56" rx="6" class="caja"/>
+  <text x="876" y="574" class="nombre">API REST</text>
+  <text x="876" y="594" class="detalle">/api/notas, /api/configuracion (JSON, XML)</text>
+
+  <path d="M770 302H800V490H856" class="tcp" marker-end="url(#punta)"/>
+  <text x="782" y="294" class="etiqueta">TLS</text>
+  <path d="M770 378H790V578H856" class="tcp" marker-end="url(#punta)"/>
+  <text x="782" y="370" class="etiqueta">HTTP</text>
+
+  <!-- Firewall -->
+  <rect x="20" y="640" width="1160" height="70" rx="10" fill="#2B2E33"/>
+  <text x="40" y="668" class="nombre-claro">Firewall del equipo A</text>
+  <text x="40" y="692" class="detalle-claro">Permitir entrada: 5050/tcp (chat), 5051/udp (presencia), 21/tcp y 60000-60010/tcp (FTP). En el equipo B, 5000/tcp solo si otros abren su interfaz web.</text>
+</svg>
