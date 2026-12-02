@@ -17,8 +17,6 @@ La app tiene dos vistas, con un interruptor arriba:
 - **Vista normal**: una suite como cualquier otra. Sin puertos ni códigos; el inicio solo dice si todo funciona.
 - **Vista técnica**: cada app muestra su protocolo y puerto; abajo aparece el último comando y su respuesta (por ejemplo `FTP 127.0.0.1:21  STOR informe.pdf → 226 Transfer complete`), y a la derecha el diálogo completo cliente/servidor con IP y puertos de cada socket y el filtro exacto para Wireshark.
 
-Para la demo en el laboratorio, el reporte con Wireshark y las preguntas de la defensa: [docs/GUIA_DEFENSA.md](docs/GUIA_DEFENSA.md).
-
 En línea: https://netsuite-vercel.vercel.app (chat, presencia y Drive con servidores integrados; ver [Vercel](#vercel)).
 
 ![Inicio en la vista normal: resumen de Correo, Drive y Chat](docs/panel.png)
@@ -58,7 +56,7 @@ En línea: https://netsuite-vercel.vercel.app (chat, presencia y Drive con servi
 │   ├── registro.py         Graba el diálogo de cada protocolo para la vista técnica.
 │   └── errores.py          Traduce excepciones de red a mensajes claros.
 ├── templates/, static/     Interfaz web.
-├── docs/                   Diagrama de arquitectura, capturas y guía de defensa.
+├── docs/                   Diagrama de arquitectura, capturas
 └── tests/                  Pruebas automáticas (unittest).
 ```
 
@@ -287,7 +285,7 @@ Límites: Vercel recicla la función cuando no hay uso, y con ella se borran los
 
 Variables en Vercel (Settings → Environment Variables): `APP_USER`, `APP_PASSWORD`, `SECRET_KEY` y, para el correo, `EMAIL_USER` y `EMAIL_APP_PASSWORD`. Vercel limita cada subida a 4.5 MB.
 
-Las capturas de Wireshark no se pueden tomar en Vercel: se corre la misma app en una computadora (`python app.py`, sin IP de servidores en el `.env`) y se captura en el adaptador de loopback. Los pasos están en [docs/GUIA_DEFENSA.md](docs/GUIA_DEFENSA.md).
+Las capturas de Wireshark no se pueden tomar en Vercel: se corre la misma app en una computadora (`python app.py`, sin IP de servidores en el `.env`) y se captura en el adaptador de loopback.
 
 ---
 
@@ -305,7 +303,7 @@ Las capturas de Wireshark no se pueden tomar en Vercel: se corre la misma app en
 | Menú principal (CLI o GUI) que integra los tres módulos | Web (`app.py`) y consola (`netsuite_cli.py`) sobre los mismos `modulos/` |
 | Código modular y manejo exhaustivo de excepciones | `app.py` solo rutas; `modulos/` red; `modulos/errores.py` |
 | Configuración externa e interoperabilidad entre equipos | `.env` + `config.py`; servidores escuchan en `0.0.0.0` |
-| Evidencia en Wireshark | Sección Wireshark de este README, la vista técnica y la lista de capturas de `docs/GUIA_DEFENSA.md` |
+| Evidencia en Wireshark |
 | Diagrama de arquitectura y puertos para el reporte | `docs/arquitectura.png` (fuente editable: `docs/arquitectura.svg`) |
-| Demostración en vivo | Guion para Vercel en `docs/GUIA_DEFENSA.md`; entre dos equipos con firewall, sección "Demo en el laboratorio" |
+| Demostración en vivo |
 | Bono HTTP | `modulos/cliente_http.py` y `/api/notas` |
