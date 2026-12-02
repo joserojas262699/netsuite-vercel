@@ -1,0 +1,61 @@
+<section id="modulo-http" class="modulo" hidden>
+  <header class="modulo-cabecera">
+    <div>
+      <h1>API REST</h1>
+      <p class="modulo-sub"><span class="solo-normal">Consulta y cambia los datos de la suite desde su API: configuración y notas, en JSON o XML.</span><span class="solo-tecnico">Cliente HTTP hecho con http.client: GET, POST y DELETE en JSON o XML. Módulo extra.</span></p>
+    </div>
+  </header>
+
+  <form id="http-form" class="peticion" novalidate>
+    <div class="peticion-linea">
+      <label class="visualmente-oculto" for="http-metodo">Método</label>
+      <select id="http-metodo" class="metodo">
+        <option>GET</option><option>POST</option><option>DELETE</option>
+      </select>
+      <label class="visualmente-oculto" for="http-url">URL</label>
+      <input id="http-url" type="text" value="/api/notas" spellcheck="false" autocomplete="off">
+      <button id="http-enviar" type="submit" class="btn btn-primario">Enviar</button>
+    </div>
+
+    <div class="ejemplos" aria-label="Ejemplos">
+      <span class="ejemplos-titulo">Probar:</span>
+      <button type="button" class="ejemplo" data-metodo="GET" data-url="/api/configuracion">Leer configuración</button>
+      <button type="button" class="ejemplo" data-metodo="GET" data-url="/api/notas">Listar notas</button>
+      <button type="button" class="ejemplo" data-metodo="GET" data-url="/api/notas?formato=xml">Listar en XML</button>
+      <button type="button" class="ejemplo" data-metodo="POST" data-url="/api/notas" data-formato="json">Crear nota (JSON)</button>
+      <button type="button" class="ejemplo" data-metodo="POST" data-url="/api/notas" data-formato="xml">Crear nota (XML)</button>
+      <button type="button" class="ejemplo" data-metodo="DELETE" data-url="/api/notas/1" id="http-ejemplo-borrar">Borrar nota 1</button>
+      <button type="button" class="ejemplo" data-metodo="GET" data-url="https://jsonplaceholder.typicode.com/posts/1">API pública</button>
+    </div>
+
+    <div id="http-cuerpo-caja" class="cuerpo-caja" hidden>
+      <div class="cuerpo-cabecera">
+        <span>Cuerpo de la petición</span>
+        <fieldset class="segmentado segmentado-chico">
+          <legend class="visualmente-oculto">Formato</legend>
+          <label><input type="radio" name="http-formato" value="json" checked><span>JSON</span></label>
+          <label><input type="radio" name="http-formato" value="xml"><span>XML</span></label>
+        </fieldset>
+      </div>
+      <textarea id="http-cuerpo" rows="6" spellcheck="false" aria-label="Cuerpo de la petición"></textarea>
+    </div>
+  </form>
+
+  <p id="http-alerta" class="alerta alerta-error" role="alert" hidden></p>
+
+  <section id="http-respuesta" class="respuesta" aria-label="Respuesta" hidden>
+    <div class="respuesta-estado">
+      <span id="http-codigo" class="codigo-estado"></span>
+      <span id="http-razon" class="razon"></span>
+      <span id="http-metricas" class="metricas"></span>
+    </div>
+    <div class="pestanas pestanas-chicas" role="tablist" aria-label="Respuesta">
+      <button type="button" role="tab" class="pestana" data-vista="cuerpo" aria-selected="true">Cuerpo <small id="http-formato-resp"></small></button>
+      <button type="button" role="tab" class="pestana" data-vista="encabezados" aria-selected="false" tabindex="-1">Encabezados</button>
+    </div>
+    <pre id="http-cuerpo-resp" class="bloque-codigo"></pre>
+    <table id="http-encabezados" class="tabla tabla-encabezados" hidden><tbody></tbody></table>
+  </section>
+
+  <p class="nota">Las rutas que empiezan con / van a esta misma app: /api/configuracion (puertos y servidores en uso) y /api/notas. Agrega ?formato=xml para recibir XML.</p>
+</section>

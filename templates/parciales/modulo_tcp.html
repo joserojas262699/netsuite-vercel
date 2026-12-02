@@ -1,7 +1,69 @@
-<div id="seccion-tcp" class="card hidden">
-  <h2>Mensajería Instantánea Confiable (TCP — UC III)</h2>
-  <input id="tcp-autor" type="text" placeholder="Remitente (ej. Jose)">
-  <input id="tcp-texto" type="text" placeholder="Mensaje a enviar por canal TCP...">
-  <button id="btn-tcp-enviar" type="button">Enviar mensaje (ACK)</button>
-  <button id="btn-tcp-actualizar" type="button" class="secondary">Actualizar bandeja TCP</button>
-</div>
+<section id="modulo-tcp" class="modulo" hidden>
+  <header class="modulo-cabecera">
+    <div>
+      <h1>Chat</h1>
+      <p class="modulo-sub"><span class="solo-normal">Conversa con tu equipo en tiempo real.</span><span class="solo-tecnico">Mensajes por TCP; presencia y búsqueda de servidores por UDP. Unidad III.</span></p>
+    </div>
+    <div id="chat-acciones" class="modulo-acciones" hidden>
+      <details class="menu" id="chat-menu-historial">
+        <summary class="btn btn-fantasma btn-chico">Historial</summary>
+        <div class="menu-lista" role="menu">
+          <button id="chat-descargar" type="button" role="menuitem">Descargar como .txt</button>
+          <button id="chat-a-ftp" type="button" role="menuitem">Guardar en Drive <small class="solo-tecnico">FTP</small></button>
+          <button id="chat-a-correo" type="button" role="menuitem">Enviar por correo <small class="solo-tecnico">SMTP</small></button>
+        </div>
+      </details>
+      <button id="chat-salir" type="button" class="btn btn-fantasma btn-chico">Salir del chat</button>
+    </div>
+  </header>
+
+  <p id="chat-destino" class="destino solo-tecnico"></p>
+  <p id="chat-alerta" class="alerta alerta-error" role="alert" hidden></p>
+
+  <form id="chat-entrar" class="entrar" novalidate>
+    <h2>Entrar al chat</h2>
+    <p class="solo-normal">Elige el nombre con el que te verán los demás.</p>
+    <p id="chat-explica" class="solo-tecnico">Se abre un socket TCP hacia el servidor de chat y se presenta con tu nombre.</p>
+    <div class="entrar-fila">
+      <label class="campo crece">
+        <span>Tu nombre en el chat</span>
+        <input id="chat-nombre" type="text" maxlength="20" autocomplete="nickname" spellcheck="false">
+      </label>
+      <button id="chat-conectar" type="submit" class="btn btn-primario">Conectar</button>
+    </div>
+
+    <div class="descubrir solo-tecnico">
+      <div class="descubrir-cabecera">
+        <div>
+          <h3>Servidores en la red</h3>
+          <p>Un datagrama UDP por broadcast a toda la red; cada servidor NetSuite que lo recibe contesta con sus puertos.</p>
+        </div>
+        <button id="chat-buscar" type="button" class="btn btn-fantasma btn-chico">Buscar</button>
+      </div>
+      <ul id="chat-servidores" class="servidores" hidden></ul>
+    </div>
+  </form>
+
+  <div id="chat-sala" class="sala" hidden>
+    <div class="sala-principal">
+      <ol id="chat-mensajes" class="mensajes" aria-live="polite"></ol>
+      <p id="chat-escribiendo" class="escribiendo" aria-live="polite"></p>
+      <form id="chat-form" class="redactor" novalidate>
+        <label class="redactor-para">
+          <span class="visualmente-oculto">Destinatario</span>
+          <select id="chat-para"><option value="Todos">Todos</option></select>
+        </label>
+        <label class="redactor-texto">
+          <span class="visualmente-oculto">Mensaje</span>
+          <input id="chat-texto" type="text" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje">
+        </label>
+        <button id="chat-enviar" type="submit" class="btn btn-primario">Enviar</button>
+      </form>
+    </div>
+    <aside class="sala-usuarios" aria-labelledby="chat-usuarios-titulo">
+      <h2 id="chat-usuarios-titulo">En línea <span id="chat-total" class="contador"></span></h2>
+      <ul id="chat-usuarios"></ul>
+      <p class="nota">Elige un nombre para escribirle en privado.<span class="solo-tecnico"> Quién está conectado lo dice el servidor TCP; si escribe o está ausente llega por UDP.</span></p>
+    </aside>
+  </div>
+</section>

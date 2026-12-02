@@ -1,8 +1,39 @@
-<section id="vista-login" class="card">
-  <h2>Iniciar sesión</h2>
-  <p>Ingresa tus credenciales para acceder a los módulos.</p>
-  <input id="login-usuario" type="text" placeholder="Usuario">
-  <input id="login-password" type="password" placeholder="Contraseña">
-  <button id="btn-login" type="button">Entrar</button>
-  <p id="login-error" class="error hidden"></p>
+<section id="vista-login" class="vista-login" hidden>
+  <div class="login-portada">
+    <h1 class="login-titulo">NetSuite</h1>
+    <p class="login-lema">Correo, archivos y chat de tu equipo en un solo lugar.</p>
+
+    <figure class="pinout" aria-label="Cable de red con norma T568B">
+      <div class="pinout-hilos">
+        <span class="hilo h1"></span><span class="hilo h2"></span><span class="hilo h3"></span><span class="hilo h4"></span>
+        <span class="hilo h5"></span><span class="hilo h6"></span><span class="hilo h7"></span><span class="hilo h8"></span>
+      </div>
+      <div class="pinout-numeros" aria-hidden="true">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+      </div>
+      <figcaption>Los colores salen del cable de red T568B: el par naranja es el que transmite.</figcaption>
+    </figure>
+  </div>
+
+  <form id="form-login" class="login-tarjeta" novalidate data-modo="entrar">
+    <h2 id="login-titulo">Iniciar sesión</h2>
+    <label class="campo">
+      <span>Usuario</span>
+      <input id="login-usuario" type="text" autocomplete="username" required>
+    </label>
+    <label class="campo">
+      <span>Contraseña</span>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+    </label>
+    <label id="campo-repetir" class="campo" hidden>
+      <span>Repite la contraseña</span>
+      <input id="login-repetir" type="password" autocomplete="new-password">
+    </label>
+    <p id="login-error" class="alerta alerta-error" role="alert" hidden></p>
+    <button id="btn-login" type="submit" class="btn btn-primario btn-bloque">Entrar</button>
+    <p class="login-cambio">
+      <span id="login-pregunta">¿Aún no tienes cuenta?</span>
+      <button id="btn-cambiar-modo" type="button" class="btn-enlace">Crear una</button>
+    </p>
+  </form>
 </section>

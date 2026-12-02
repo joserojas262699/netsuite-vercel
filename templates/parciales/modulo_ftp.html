@@ -1,25 +1,47 @@
-<div id="seccion-ftp" class="hidden">
-  <div class="ftp-layout">
-    <div class="card ftp-panel">
-      <h3>Subir archivo</h3>
-      <p class="ftp-subtexto">Selecciona un archivo desde tu equipo para guardarlo en el repositorio.</p>
-      <label for="ftp-archivo-input" class="ftp-file-label">Seleccionar archivo</label>
-      <input id="ftp-archivo-input" type="file">
-      <span id="ftp-archivo-seleccionado" class="ftp-archivo-nombre">Ningún archivo seleccionado</span>
-      <button id="btn-ftp-subir" type="button">Subir archivo</button>
+<section id="modulo-ftp" class="modulo" hidden>
+  <header class="modulo-cabecera">
+    <div>
+      <h1>Drive</h1>
+      <p class="modulo-sub"><span class="solo-normal">Guarda, comparte y descarga los archivos del equipo.</span><span class="solo-tecnico">Archivos en un servidor FTP: control en un puerto, datos en otro (modo pasivo). Unidad IV.</span></p>
     </div>
-
-    <div class="card ftp-panel">
-      <div class="ftp-encabezado">
-        <h3>Repositorio</h3>
-        <button id="btn-ftp-actualizar" type="button" class="secondary ftp-btn-actualizar">Actualizar lista</button>
-      </div>
-
-      <div class="ftp-ruta-barra">
-        <span id="ftp-ruta-actual">.../archivos_ftp/</span>
-      </div>
-
-      <div id="ftp-lista-archivos" class="ftp-lista-archivos"></div>
+    <div class="modulo-acciones">
+      <label class="casilla casilla-chica" title="Al terminar la subida, el programa manda un aviso por SMTP">
+        <input id="ftp-avisar" type="checkbox"> Avisar por correo
+      </label>
+      <button id="ftp-nueva" type="button" class="btn btn-fantasma btn-chico">Nueva carpeta</button>
+      <button id="ftp-subir" type="button" class="btn btn-primario btn-chico">Subir archivos</button>
+      <input id="ftp-archivo" type="file" class="visualmente-oculto" multiple tabindex="-1">
     </div>
+  </header>
+
+  <p id="ftp-destino" class="destino solo-tecnico"></p>
+  <p id="ftp-alerta" class="alerta alerta-error" role="alert" hidden></p>
+
+  <div id="ftp-caja" class="ftp-caja">
+    <div class="ftp-barra">
+      <nav id="ftp-migas" class="migas" aria-label="Carpeta actual"></nav>
+      <div class="ftp-barra-acciones">
+        <span id="ftp-resumen" class="ftp-resumen"></span>
+        <fieldset class="segmentado segmentado-chico">
+          <legend class="visualmente-oculto">Vista</legend>
+          <label title="Lista"><input type="radio" name="ftp-vista" value="lista" checked><span>Lista</span></label>
+          <label title="Cuadrícula"><input type="radio" name="ftp-vista" value="cuadricula"><span>Cuadrícula</span></label>
+        </fieldset>
+        <button id="ftp-actualizar" type="button" class="btn btn-fantasma btn-chico">Actualizar</button>
+      </div>
+    </div>
+    <div id="ftp-progreso" class="progreso" hidden>
+      <span id="ftp-progreso-texto" class="progreso-texto"></span>
+      <span class="progreso-barra"><i id="ftp-progreso-barra"></i></span>
+    </div>
+    <table class="tabla tabla-archivos">
+      <thead>
+        <tr><th>Nombre</th><th class="num">Tamaño</th><th class="col-fecha">Modificado</th><th><span class="visualmente-oculto">Acciones</span></th></tr>
+      </thead>
+      <tbody id="ftp-lista"></tbody>
+    </table>
+    <div id="ftp-cuadricula" class="cuadricula" hidden></div>
+    <div id="ftp-soltar" class="soltar" hidden>Suelta para subir a <code id="ftp-soltar-ruta">/</code></div>
   </div>
-</div>
+  <p class="nota">También puedes arrastrar archivos sobre la lista. Límite por archivo: <span id="ftp-limite">4</span> MB.</p>
+</section>
